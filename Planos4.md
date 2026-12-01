@@ -1,6 +1,6 @@
 # Misión 4. Los planos
 
-**Cliente:** Ferretería El Tornillo Feliz (caso 02)
+ Ferretería (caso 02)
 
 ## 1. Diagrama de casos de uso
 
