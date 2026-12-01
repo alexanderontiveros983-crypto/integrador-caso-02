@@ -1,6 +1,6 @@
 # Misión 2. El negocio
 
-**Cliente:** Ferretería El Tornillo Feliz (ferretería en línea, caso 02)
+Ferretería  (ferretería en línea, caso 02)
 
 Todos los datos de este documento son inventados para el proyecto.
 
