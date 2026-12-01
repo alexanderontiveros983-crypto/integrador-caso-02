@@ -1,6 +1,6 @@
 # Misión 7. Medir la calidad
 
-**Cliente:** Ferretería El Tornillo Feliz (caso 02)
+ Ferretería""(caso 02)
 
 Los datos de prueba son inventados. Las celdas marcadas con **PENDIENTE** se llenan con las mediciones y resultados reales, no se estiman.
 
