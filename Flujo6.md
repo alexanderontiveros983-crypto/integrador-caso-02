@@ -1,6 +1,6 @@
 # Misión 6. Prueba de funcionamiento
 
-**Cliente:** Ferretería El Tornillo Feliz (caso 02)
+Ferretería (caso 02)
 
 **Herramienta:** n8n Cloud, con Google Sheets y Gmail (ver `5-herramientas.md`).
 
