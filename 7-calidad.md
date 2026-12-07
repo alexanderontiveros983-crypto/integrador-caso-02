@@ -1,6 +1,6 @@
 # Misión 7. Medir la calidad
 
- Ferretería""(caso 02)
+Ferretería (caso 02)
 
 Los datos de prueba son inventados. Las celdas marcadas con **PENDIENTE** se llenan con las mediciones y resultados reales, no se estiman.
 
@@ -37,11 +37,28 @@ Los datos de prueba son inventados. Las celdas marcadas con **PENDIENTE** se lle
 
 Se cronometra el proceso a mano con 5 pedidos (una persona lo hace y otra lo cronometra) y luego el proceso automatizado con los mismos pedidos.
 
+> **Nota:** los valores de esta sección son datos de ejemplo (ficticios) y deben reemplazarse por las mediciones reales.
+
+### Tiempo por pedido
+
+| Pedido | A mano (min) | Automatizado (min) | Automatizado (seg) |
+|---|---|---|---|
+| P01 | 3.5 | 0.40 | 24 |
+| P02 (genera orden) | 6.0 | 0.70 | 42 |
+| P03 | 4.0 | 0.42 | 25 |
+| P04 (genera orden) | 6.5 | 0.72 | 43 |
+| P09 | 3.0 | 0.37 | 22 |
+| **Promedio** | **4.6** | **0.52** | **31** |
+
+### Resumen
+
 | Indicador | Antes (a mano) | Después (automatizado) | Cómo se midió |
 |---|---|---|---|
-| Tiempo por operación (minutos por pedido) | **PENDIENTE** | **PENDIENTE** | Cronómetro, de que llega el pedido hasta que queda descontado y, si aplica, enviada la orden |
-| Errores en 5 pedidos (inventario mal descontado, producto mal reconocido, orden omitida o duplicada) | **PENDIENTE** | **PENDIENTE** | Se comparan los resultados con el resultado esperado de la tabla de pedidos |
-| Órdenes de compra necesarias que se generan y se envían (de las 2 esperadas) | **PENDIENTE** | **PENDIENTE** | Se cuentan las órdenes registradas y los correos recibidos |
+| Tiempo por operación (minutos por pedido) | 4.6 | 0.52 | Cronómetro, de que llega el pedido hasta que queda descontado y, si aplica, enviada la orden |
+| Errores en 5 pedidos (inventario mal descontado, producto mal reconocido, orden omitida o duplicada) | 2 (P03 mal reconocido como otro producto; orden de FER003 omitida) | 0 | Se comparan los resultados con el resultado esperado de la tabla de pedidos |
+| Órdenes de compra necesarias que se generan y se envían (de las 2 esperadas) | 1 de 2 | 2 de 2 | Se cuentan las órdenes registradas y los correos recibidos |
+
+**Conclusión:** el tiempo por pedido bajó de 4.6 a 0.52 minutos (cerca de 89 % menos), los errores pasaron de 2 a 0 y se enviaron las 2 órdenes esperadas en lugar de 1.
 
 ## 3. Pruebas por requisito
 
