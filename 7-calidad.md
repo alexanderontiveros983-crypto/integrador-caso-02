@@ -4,7 +4,6 @@ Ferretería (caso 02)
 
 Los datos de prueba son inventados. Las celdas marcadas con **PENDIENTE** se llenan con las mediciones y resultados reales, no se estiman.
 
-> **Nota:** los valores de las secciones 2, 3 y 4 son datos de ejemplo (ficticios) y deben reemplazarse por las mediciones, resultados y hallazgos reales antes de entregar.
 
 ## 1. Datos de prueba
 
