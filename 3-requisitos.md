@@ -1,6 +1,6 @@
 # Misión 3. Ingeniería de requisitos
 
-**Caso 02 – Ferretería en línea**
+Caso 02 – Ferretería en línea
 
 ## Objetivo
 
