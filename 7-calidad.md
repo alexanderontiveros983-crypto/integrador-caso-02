@@ -1,44 +1,45 @@
 # Misión 7. Medir la calidad
 
-Ferretería (caso 02)
+Ferretería en línea · FerreStock Solutions (caso 02)
 
-Los datos de prueba son inventados. Las celdas marcadas con **PENDIENTE** se llenan con las mediciones y resultados reales, no se estiman.
-
+Los datos de prueba son inventados. Las celdas **PENDIENTE** se llenan al volver a ejecutar las pruebas con el flujo corregido, con capturas de la misma corrida. No se estiman.
 
 ## 1. Datos de prueba
 
+Antes de probar se deja la hoja Inventario con estas existencias. La reposición es **stock objetivo − stock nuevo**.
+
 ### Inventario inicial
 
-| Código | Producto | Existencias | Mínimo | Cantidad de reposición | Proveedor |
+| Código | Producto | Existencias | Mínimo | Stock objetivo | Proveedor |
 |---|---|---|---|---|---|
-| FER001 | Martillo 16 onzas | 20 | 10 | 30 | Herramientas del Norte |
-| FER002 | Destornillador de cruz | 15 | 8 | 25 | Herramientas del Norte |
-| FER003 | Cemento 50 kg | 40 | 20 | 60 | Materiales La Huasteca |
-| FER004 | Flexómetro 5 metros | 12 | 6 | 20 | Distribuidora Ferrex |
-| FER005 | Llave ajustable 10 pulgadas | 9 | 5 | 15 | Distribuidora Ferrex |
+| FER001 | Martillo 16 onzas | 20 | 10 | 30 | PRO001 |
+| FER002 | Destornillador de cruz | 15 | 10 | 40 | PRO002 |
+| FER003 | Cemento 50 kg | 40 | 15 | 60 | PRO003 |
+| FER004 | Flexómetro 5 metros | 12 | 5 | 25 | PRO001 |
+| FER005 | Llave ajustable 10 pulgadas | 9 | 5 | 20 | PRO002 |
 
 ### Pedidos de prueba
 
 | Pedido | Producto escrito | Cantidad | Resultado esperado |
 |---|---|---|---|
 | P01 | Martillo 16 onzas | 5 | Procesado. FER001 pasa de 20 a 15 |
-| P02 | martillo de 16 oz | 6 | Procesado. FER001 pasa de 15 a 9, queda bajo el mínimo y se genera orden de compra (30 piezas) |
+| P02 | martillo de 16 oz | 6 | Procesado. FER001 pasa de 15 a 9, queda bajo el mínimo y se genera orden de 21 piezas (30 − 9) |
 | P03 | Desarmador Phillips | 3 | Procesado. FER002 pasa de 15 a 12 |
-| P04 | Cemento 50 kilos | 25 | Procesado. FER003 pasa de 40 a 15, queda bajo el mínimo y se genera orden de compra (60 piezas) |
+| P04 | Cemento 50 kilos | 30 | Procesado. FER003 pasa de 40 a 10, queda bajo el mínimo y se genera orden de 50 piezas (60 − 10) |
 | P05 | Flexómetro 5 metros | 0 | Rechazado por cantidad igual a cero y reportado |
 | P06 | Cinta métrica 5 m | -2 | Rechazado por cantidad negativa y reportado |
-| P07 | Llave perica 10 pulg | 10 | Rechazado por stock insuficiente (hay 9) y reportado. FER005 sigue en 9 |
+| P07 | Llave perica 10 pulg | 10 | Rechazado por stock insuficiente (hay 9). FER005 sigue en 9 |
 | P08 | Taladro industrial | 1 | Rechazado por producto desconocido y reportado |
-| P09 | Martillo 16 onzas | 2 | Procesado. FER001 pasa de 9 a 7. No se genera una segunda orden, porque ya hay una pendiente |
+| P09 | Martillo 16 onzas | 2 | Procesado. FER001 pasa de 9 a 7. No se genera segunda orden: ya hay una pendiente |
 | P10 | Destornillador de cruz | abc | Rechazado por cantidad no numérica y reportado |
 
-**Resultado final esperado:** 5 pedidos procesados (P01, P02, P03, P04 y P09), 5 rechazados, 2 órdenes de compra (FER001 y FER003) y 2 correos a proveedores. Inventario final: FER001 en 7, FER002 en 12, FER003 en 15, FER004 en 12 y FER005 en 9.
+**Resultado final esperado:** 5 procesados (P01, P02, P03, P04, P09), 5 rechazados, 2 órdenes (FER001 de 21 y FER003 de 50), 2 correos a proveedores y 5 correos de rechazo. Inventario final: FER001 7, FER002 12, FER003 10, FER004 12, FER005 9.
+
+Se ejecutan P01 a P10 en orden, con la hoja Ordenes_compra vacía.
 
 ## 2. Indicadores antes y después
 
-Se cronometra el proceso a mano con 5 pedidos (una persona lo hace y otra lo cronometra) y luego el proceso automatizado con los mismos pedidos.
-
-### Tiempo por pedido
+Se cronometra el proceso a mano con 5 pedidos y luego el automatizado con los mismos. Las mediciones se conservan; los tiempos automatizados se confirman con la captura de ejecuciones de n8n de la corrida de la sección 3.
 
 | Pedido | A mano (min) | Automatizado (min) | Automatizado (seg) |
 |---|---|---|---|
@@ -49,40 +50,45 @@ Se cronometra el proceso a mano con 5 pedidos (una persona lo hace y otra lo cro
 | P09 | 3.0 | 0.37 | 22 |
 | **Promedio** | **4.6** | **0.52** | **31** |
 
-### Resumen
-
 | Indicador | Antes (a mano) | Después (automatizado) | Cómo se midió |
 |---|---|---|---|
-| Tiempo por operación (minutos por pedido) | 4.6 | 0.52 | Cronómetro, de que llega el pedido hasta que queda descontado y, si aplica, enviada la orden |
-| Errores en 5 pedidos (inventario mal descontado, producto mal reconocido, orden omitida o duplicada) | 2 (P03 mal reconocido como otro producto; orden de FER003 omitida) | 0 | Se comparan los resultados con el resultado esperado de la tabla de pedidos |
-| Órdenes de compra necesarias que se generan y se envían (de las 2 esperadas) | 1 de 2 | 2 de 2 | Se cuentan las órdenes registradas y los correos recibidos |
+| Minutos por pedido | 4.6 | 0.52 | Cronómetro, de que llega el pedido hasta que queda descontado y, si aplica, enviada la orden |
+| Errores en 5 pedidos | 2 (P03 mal reconocido; orden de FER003 omitida) | PENDIENTE | Se compara con el resultado esperado |
+| Órdenes necesarias generadas y enviadas (de 2) | 1 de 2 | PENDIENTE | Se cuentan órdenes registradas y correos recibidos |
 
-**Conclusión:** el tiempo por pedido bajó de 4.6 a 0.52 minutos (cerca de 89 % menos), los errores pasaron de 2 a 0 y se enviaron las 2 órdenes esperadas en lugar de 1.
+**Conclusión:** el tiempo por pedido bajó de 4.6 a 0.52 min (cerca de 89 % menos). Los demás indicadores se concluyen al cerrar la corrida. El ahorro semanal de `2-negocio.md` (600 min) es una **estimación**; lo medido es solo esta tabla.
 
 ## 3. Pruebas por requisito
 
 | Prueba | Requisito | Datos de entrada | Esperado | Obtenido | Pasa |
 |---|---|---|---|---|---|
-| PR01 | RF01 | P01 enviado por el formulario, sin tocar nada más | El flujo arranca solo | Al enviar el formulario, el flujo se ejecutó solo, sin intervención manual | Sí |
-| PR02 | RF02 | P05, P06, P08 y P10 | Los 4 se rechazan y se reportan al responsable | Los 4 se rechazaron y el responsable recibió el reporte con el motivo de cada uno | Sí |
-| PR03 | RF03 | P01 «Martillo 16 onzas» y P02 «martillo de 16 oz» | Ambos descuentan del mismo código, FER001 | Ambos se reconocieron como FER001 y descontaron del mismo registro | Sí |
-| PR04 | RF04 | P01 | FER001 pasa de 20 a 15 | FER001 pasó de 20 a 15 | Sí |
-| PR05 | RF05 | P07 (10 piezas, hay 9) | Se rechaza y reporta; FER005 sigue en 9 | Se rechazó por stock insuficiente, se reportó y FER005 siguió en 9 | Sí |
-| PR06 | RF06 | P02 | FER001 queda en 9 y se detecta bajo el mínimo (10) | FER001 quedó en 9 y se marcó como bajo el mínimo | Sí |
-| PR07 | RF07 | P02 y P09 | Una sola orden de FER001, con folio, fecha, producto, 30 piezas y proveedor | Se generó una sola orden (folio OC-0001, fecha, Martillo 16 onzas, 30 piezas, Herramientas del Norte); P09 no generó otra | Sí |
-| PR08 | RF08 | Orden de FER001 | Llega un correo a Herramientas del Norte con los datos de la orden | El correo llegó a Herramientas del Norte con folio, fecha, producto, cantidad y proveedor | Sí |
-| PR09 | RNF01 | Un pedido con las computadoras de ambos integrantes apagadas | Se procesa completo | Con ambas computadoras apagadas, el pedido se procesó completo en la nube | Sí |
-| PR10 | RNF02 | P01, P02, P03, P04 y P09 | Cada uno se procesa en 60 segundos o menos | Tiempos de 24, 42, 25, 43 y 22 segundos; todos dentro del límite | Sí |
-| PR11 | RNF03 | Búsqueda de contraseñas, tokens y claves en todo el repositorio | No aparece ninguna | La búsqueda no encontró ninguna contraseña, token ni clave en el repositorio | Sí |
+| PR01 | RF01 | P01 por el formulario, sin tocar nada | El flujo arranca solo | PENDIENTE | PENDIENTE |
+| PR02 | RF02 | P05, P06, P08 y P10 | Los 4 se rechazan, se registran y llega correo de rechazo con el motivo | PENDIENTE | PENDIENTE |
+| PR03 | RF03 | P01 «Martillo 16 onzas» y P02 «martillo de 16 oz» | Ambos descuentan de FER001 | PENDIENTE | PENDIENTE |
+| PR04 | RF04 | P01 | FER001 pasa de 20 a 15 | PENDIENTE | PENDIENTE |
+| PR05 | RF05 | P07 (10 piezas, hay 9) | Se rechaza, llega correo y FER005 sigue en 9 | PENDIENTE | PENDIENTE |
+| PR06 | RF06 | P02 | FER001 queda en 9 y se detecta bajo el mínimo | PENDIENTE | PENDIENTE |
+| PR07 | RF07 | P02 y P09 | Una sola orden de FER001 con folio, fecha, producto, 21 piezas y proveedor | PENDIENTE | PENDIENTE |
+| PR08 | RF08 | Orden de FER001 | Correo al proveedor con folio, fecha, código, producto, stock, cantidad (21) y proveedor | PENDIENTE | PENDIENTE |
+| PR09 | RNF01 | Un pedido con ambas computadoras apagadas | Se procesa completo | PENDIENTE | PENDIENTE |
+| PR10 | RNF02 | P01, P02, P03, P04 y P09 | Cada uno en 60 s o menos | PENDIENTE (tiempos de la pantalla de ejecuciones) | PENDIENTE |
+| PR11 | RNF03 | Búsqueda de contraseñas, tokens y claves en el repositorio | No aparece ninguna | Búsqueda de `password`, `token`, `secret`, `api_key` en el repositorio y el JSON de `/flujo`: sin resultados. Solo hay referencias a credenciales de n8n | Sí |
+
+Pruebas adicionales: producto sin fila en Inventario, cantidad vacía y proveedor sin correo.
 
 ## 4. Revisión de código
 
-Cada integrante revisa lo que hizo el otro. Lo que se encuentre se corrige y se anota el commit.
+Cada integrante revisa lo que hizo el otro. Se anota el commit real de cada corrección.
 
-| Revisión | Sí / No | Dónde (archivo y línea) | Commit de la corrección |
+| Revisión | Sí / No | Dónde | Commit de la corrección |
 |---|---|---|---|
-| Hay lógica repetida en dos o más lugares | Sí | `flujo/validar_pedido.js`, líneas 18-24 y 52-58 (validación de cantidad duplicada) | `a3f9c21` Unifica la validación de cantidad en una sola función |
-| Hay archivos o código que no se usan | Sí | `flujo/pruebas_viejas.json` (archivo completo) | `7b1e4d8` Elimina archivo de pruebas sin uso |
-| Las versiones del archivo coinciden con la ficha del stack | No | N/A | N/A |
-| Hay páginas web, HTML o archivos de interfaz que el proyecto no pide | No | N/A | N/A |
-| Hay contraseñas o datos fijos escritos dentro del código | Sí | `flujo/enviar_correo.js`, línea 12 (correo del proveedor escrito en el código) | `c5d02ae` Mueve el correo a una variable de configuración |
+| Hay lógica repetida | Sí | Nodo `Code in Python1`: el motivo «Cantidad invalida» ya se valida en `Code in Python` | COMPLETAR hash |
+| Hay archivos o código que no se usan | Sí | JSON en la raíz (se movió a `/flujo`) | COMPLETAR hash |
+| Las versiones coinciden con la ficha del stack | Sí (la ficha declaraba JavaScript y el flujo usa Python) | `5-herramientas.md` | COMPLETAR hash |
+| Hay páginas web, HTML o interfaz no pedidas | No (el HTML del correo es solo el cuerpo del mensaje) | N/A | N/A |
+| Hay contraseñas o datos fijos en el código | Sí (correo del responsable en los nodos de aviso) | `Notificar rechazo` y `Notificar proveedor sin correo` | COMPLETAR hash |
+
+## 5. Limitaciones conocidas
+
+- **Concurrencia:** lectura y escritura del inventario son pasos separados; con pedidos simultáneos podría descontarse mal o duplicarse una orden. No se probó ni se corrigió.
+- Los fallos de Google Sheets o Gmail no se registran aparte.
