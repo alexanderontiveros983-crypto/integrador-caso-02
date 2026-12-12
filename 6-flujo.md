@@ -63,19 +63,30 @@ El mismo producto puede venir escrito de dos formas. El flujo normaliza el nombr
 
 ## 4. Reporte final al responsable
 
-Cuando un pedido se rechaza, el responsable recibe un correo con el folio, el producto y el motivo. Cuando se genera una orden de compra, el proveedor recibe un correo con los datos de la orden.
+Cuando un pedido se rechaza (cantidad vacía, texto, cero o negativa; producto desconocido; producto sin registro en inventario; stock insuficiente), se registra en la hoja Pedidos y el nodo `Notificar rechazo` envía un correo al responsable con folio, fecha, cliente, producto, cantidad y motivo. Cuando se genera una orden de compra, el proveedor recibe un correo con los datos de la orden.
 
 ## 5. Archivos del flujo y versiones
 
-Pendiente de completar cuando el flujo esté construido:
+- Flujo exportado: [`/flujo/ferreteria_automatizacion_pedidos.json`](flujo/ferreteria_automatizacion_pedidos.json).
+- Las versiones de los nodos del JSON coinciden con la ficha de `5-herramientas.md`.
+- El JSON solo contiene referencias a credenciales de n8n; no incluye contraseñas ni tokens.
+- Antes de importar en otra instancia: cambiar el correo del responsable en `Notificar rechazo` y `Notificar proveedor sin correo`.
 
-- Flujo exportado de n8n en la carpeta `/flujo`: **COMPLETAR** (nombre del archivo JSON).
-- Las versiones del flujo quedan fijadas en el JSON exportado y coinciden con la ficha de `5-herramientas.md`.
+## 6. Correcciones tras la revisión del docente (8 de diciembre de 2026)
 
-## 6. Cambio que pide el cliente (Revisión 2)
+| Hallazgo | Corrección |
+|---|---|
+| H1 Aviso de rechazo ausente | Nuevo nodo `Notificar rechazo`, conectado a `Append row in sheet2` y `Append row in sheet3` |
+| H2 Reposición distinta | Se conserva `stock_objetivo − stock_nuevo` y se actualizan RF07/PR07 y los datos de prueba |
+| H3 Fecha ausente en el correo | Se agregó la fila Fecha al correo de la orden |
+| H4 Búsquedas vacías | `Always Output Data` en las búsquedas; rechazo «Producto sin registro en inventario»; nuevo `If4` y aviso si el proveedor no tiene correo |
+| H5 Concurrencia | Limitación conocida: lectura y escritura del inventario son pasos separados. No se corrigió |
+| H6 Cantidad «abc» o vacía | `Edit Fields` recibe la cantidad como texto y Python la rechaza como «Cantidad invalida», con aviso |
 
-**COMPLETAR** cuando el docente lo indique: qué pidió el cliente, qué parte del flujo se modificó y en qué commit quedó.
+## 7. Cambio que pide el cliente (Revisión 2)
 
-## 7. Video
+COMPLETAR cuando el docente lo indique: qué pidió el cliente, qué parte del flujo se modificó y en qué commit quedó.
 
-**COMPLETAR** con la liga del video de 2 minutos: se muestra el disparo del pedido, no se toca nada y se enseña el resultado.
+## 8. Video
+
+[Evidencia Ferreteria.mp4](Evidencia%20Ferreteria.mp4): se muestra el disparo del pedido, no se toca nada y se enseña el resultado.
