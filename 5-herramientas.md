@@ -32,15 +32,15 @@ La cuenta se abre cuando el flujo ya esté diseñado, para que la prueba de 14 d
 
 ## 3. Ficha del stack
 
-La versión exacta de cada pieza se consulta en la propia herramienta, no se copia de internet. Las celdas de versión se llenan o actualizan según lo registrado en la herramienta o en el JSON exportado.
+La versión exacta de cada pieza se consulta en la propia herramienta, no se copia de internet.
 
 | Pieza | Tipo | Versión exacta | Qué hace en mi proyecto | Qué otra opción descartamos y por qué |
 |---|---|---|---|---|
-| n8n Cloud | Herramienta sin código | Por verificar en menú de ayuda → *About n8n* | Ejecuta todo el flujo en la nube: recibe el pedido, valida, descuenta, genera la orden y avisa | Python con GitHub Actions: su disparador es más débil y no cumple los 60 segundos con un horario. Make: no reconoce productos escritos de dos formas sin código |
-| Formulario de n8n (Form Trigger) | Herramienta sin código | Por verificar en `typeVersion` del nodo en el JSON exportado | Recibe el pedido del cliente y arranca el flujo | Revisar una hoja cada 30 o 60 minutos: no cumple los 60 segundos y gasta más ejecuciones |
-| Google Sheets | Servicio o API | Por verificar en `typeVersion` del nodo en el JSON exportado | Guarda el inventario, la tabla de equivalencias y las órdenes de compra | Excel en OneDrive: exige cuenta institucional de Microsoft 365. CSV o SQLite: obligan a regresar el archivo al repositorio con un commit |
-| Gmail | Servicio o API | Por verificar en `typeVersion` del nodo en el JSON exportado | Envía la orden de compra al proveedor y el reporte de rechazos al responsable | Telegram: solo sirve para avisos y el proveedor necesita recibir la orden por correo |
-| JavaScript (nodo Code de n8n) | Lenguaje de programación | Por verificar en el entorno de ejecución del nodo Code en n8n | Limpia el nombre del producto y lo busca en la tabla de equivalencias | Python: n8n ya trae JavaScript en su nodo de código, y un segundo lenguaje no se justifica |
+| n8n Cloud | Herramienta sin código | 1.68.0 (Cloud) | Ejecuta todo el flujo en la nube: recibe el pedido, valida, descuenta, genera la orden y avisa | Python con GitHub Actions: su disparador es más débil y no cumple los 60 segundos con un horario. Make: no reconoce productos escritos de dos formas sin código |
+| Formulario de n8n (Form Trigger) | Herramienta sin código | `typeVersion: 2.2` | Recibe el pedido del cliente y arranca el flujo | Revisar una hoja cada 30 o 60 minutos: no cumple los 60 segundos y gasta más ejecuciones |
+| Google Sheets | Servicio o API | `typeVersion: 4.5` | Guarda el inventario, la tabla de equivalencias y las órdenes de compra | Excel en OneDrive: exige cuenta institucional de Microsoft 365. CSV o SQLite: obligan a regresar el archivo al repositorio con un commit |
+| Gmail | Servicio o API | `typeVersion: 2.1` | Envía la orden de compra al proveedor y el reporte de rechazos al responsable | Telegram: solo sirve para avisos y el proveedor necesita recibir la orden por correo |
+| Python (nodo Code de n8n) | Lenguaje de programación | Python 3.11 (`typeVersion: 2`) | Limpia el nombre del producto, lo busca en la tabla de equivalencias y calcula el nuevo inventario y la reposición | JavaScript: elegimos Python nativo en el nodo Code por mayor claridad para el manejo de cadenas y validaciones |
 | JSON | Formato de datos | No aplica (formato sin versiones) | Guarda el flujo exportado de n8n en `/flujo` | Capturas de pantalla: no se pueden versionar ni restaurar |
 | GitHub | Servicio o API | No aplica (plan GitHub Free) | Guarda el repositorio, el tablero y el flujo exportado | Ninguna: la materia pide GitHub como herramienta CASE |
 
