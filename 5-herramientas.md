@@ -1,6 +1,6 @@
 # Misión 5. Las herramientas
 
-**Cliente:** Ferretería El Tornillo Feliz (ferretería en línea, caso 02)
+**Cliente:** Ferretería  (ferretería en línea, caso 02)
 
 ## 1. Comparación de opciones
 
