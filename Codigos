@@ -1,0 +1,101 @@
+# Recuperar los datos del pedido
+pedido = _items[0]["json"]
+
+def normalizar(texto):
+    return " ".join(str(texto or "").lower().split())
+
+producto = normalizar(pedido.get("producto_solicitado"))
+codigo = ""
+valido = True
+motivo = ""
+cantidad = None
+
+# Validar la cantidad
+texto_cantidad = str(pedido.get("cantidad") or "").strip()
+if texto_cantidad == "":
+    valido, motivo = False, "Cantidad vacia"
+else:
+    try:
+        numero = float(texto_cantidad)
+        if numero != numero or numero in (float("inf"), float("-inf")):
+            raise ValueError
+        if numero <= 0:
+            valido, motivo = False, "Cantidad cero o negativa"
+        elif not numero.is_integer():
+            valido, motivo = False, "Cantidad no entera"
+        else:
+            cantidad = int(numero)
+    except (ValueError, TypeError):
+        valido, motivo = False, "Cantidad no numerica"
+
+# Buscar el producto en Equivalencias
+for item in _items:
+    fila = item["json"]
+    if producto and normalizar(fila.get("nombre_equivalente")) == producto:
+        codigo = str(fila.get("codigo") or "")
+        break
+
+if valido and not producto:
+    valido, motivo = False, "Producto vacio"
+elif valido and not codigo:
+    valido, motivo = False, "Producto desconocido"
+
+folio = "PED-" + str(pedido.get("id_ejecucion") or pedido.get("fecha"))
+
+return [{
+    "json": {
+        "folio": folio,
+        "fecha": pedido.get("fecha"),
+        "cliente": pedido.get("cliente"),
+        "producto_solicitado": pedido.get("producto_solicitado"),
+        "codigo": codigo,
+        "cantidad": cantidad if cantidad is not None else texto_cantidad,
+        "valido": valido,
+        "motivo": motivo
+    }
+}]
+datos = _items[0]["json"]
+
+def entero(valor):
+    try:
+        return int(float(str(valor).strip()))
+    except (ValueError, TypeError):
+        return None
+
+stock = entero(datos.get("stock"))
+cantidad = entero(datos.get("cantidad")) or 0
+stock_minimo = entero(datos.get("stock_minimo"))
+stock_objetivo = entero(datos.get("stock_objetivo"))
+
+if not datos.get("producto"):
+    datos["producto"] = datos.get("producto_solicitado")
+
+if stock is None or stock_minimo is None or stock_objetivo is None:
+    disponible = False
+    stock = stock or 0
+    stock_nuevo = stock
+    estado = "Rechazado"
+    motivo = "Producto sin registro completo en Inventario"
+else:
+    disponible = cantidad > 0 and stock >= cantidad
+    if disponible:
+        stock_nuevo = stock - cantidad
+        estado = "Aceptado"
+        motivo = ""
+    else:
+        stock_nuevo = stock
+        estado = "Rechazado"
+        motivo = "Stock insuficiente (hay " + str(stock) + ")"
+
+reabastecer = disponible and stock_nuevo < stock_minimo
+cantidad_reposicion = max(0, stock_objetivo - stock_nuevo) if reabastecer else 0
+
+datos["stock_anterior"] = stock
+datos["stock_nuevo"] = stock_nuevo
+datos["disponible"] = disponible
+datos["estado"] = estado
+datos["motivo"] = motivo
+datos["reabastecer"] = reabastecer
+datos["cantidad_reposicion"] = cantidad_reposicion
+
+return [{"json": datos}]
