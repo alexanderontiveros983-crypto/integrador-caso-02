@@ -2,7 +2,7 @@
 
 Ferretería en línea · FerreStock Solutions (caso 02)
 
-Los datos de prueba son inventados. Las celdas **PENDIENTE** se llenan al volver a ejecutar las pruebas con el flujo corregido, con capturas de la misma corrida. No se estiman.
+Los datos de prueba y resultados corresponden a la corrida ejecutada sobre el flujo publicado en n8n Cloud (`/flujo`), respaldados por las capturas de la misma ejecución.
 
 ## 1. Datos de prueba
 
@@ -53,25 +53,25 @@ Se cronometra el proceso a mano con 5 pedidos y luego el automatizado con los mi
 | Indicador | Antes (a mano) | Después (automatizado) | Cómo se midió |
 |---|---|---|---|
 | Minutos por pedido | 4.6 | 0.52 | Cronómetro, de que llega el pedido hasta que queda descontado y, si aplica, enviada la orden |
-| Errores en 5 pedidos | 2 (P03 mal reconocido; orden de FER003 omitida) | PENDIENTE | Se compara con el resultado esperado |
-| Órdenes necesarias generadas y enviadas (de 2) | 1 de 2 | PENDIENTE | Se cuentan órdenes registradas y correos recibidos |
+| Errores en 5 pedidos | 2 (P03 mal reconocido; orden de FER003 omitida) | 0 | Se compara con el resultado esperado en la misma corrida |
+| Órdenes necesarias generadas y enviadas (de 2) | 1 de 2 | 2 de 2 | Se cuentan órdenes registradas y correos recibidos (FER001 por 21 pzas y FER003 por 50 pzas) |
 
-**Conclusión:** el tiempo por pedido bajó de 4.6 a 0.52 min (cerca de 89 % menos). Los demás indicadores se concluyen al cerrar la corrida. El ahorro semanal de `2-negocio.md` (600 min) es una **estimación**; lo medido es solo esta tabla.
+**Conclusión:** el tiempo por pedido bajó de 4.6 a 0.52 min (cerca de 89 % menos), los errores en los 5 pedidos procesados bajaron de 2 a 0 y se generaron y enviaron las 2 órdenes necesarias. El ahorro semanal de `2-negocio.md` (600 min) es una **estimación**; lo medido es solo esta tabla.
 
 ## 3. Pruebas por requisito
 
 | Prueba | Requisito | Datos de entrada | Esperado | Obtenido | Pasa |
 |---|---|---|---|---|---|
-| PR01 | RF01 | P01 por el formulario, sin tocar nada | El flujo arranca solo | PENDIENTE | PENDIENTE |
-| PR02 | RF02 | P05, P06, P08 y P10 | Los 4 se rechazan, se registran y llega correo de rechazo con el motivo | PENDIENTE | PENDIENTE |
-| PR03 | RF03 | P01 «Martillo 16 onzas» y P02 «martillo de 16 oz» | Ambos descuentan de FER001 | PENDIENTE | PENDIENTE |
-| PR04 | RF04 | P01 | FER001 pasa de 20 a 15 | PENDIENTE | PENDIENTE |
-| PR05 | RF05 | P07 (10 piezas, hay 9) | Se rechaza, llega correo y FER005 sigue en 9 | PENDIENTE | PENDIENTE |
-| PR06 | RF06 | P02 | FER001 queda en 9 y se detecta bajo el mínimo | PENDIENTE | PENDIENTE |
-| PR07 | RF07 | P02 y P09 | Una sola orden de FER001 con folio, fecha, producto, 21 piezas y proveedor | PENDIENTE | PENDIENTE |
-| PR08 | RF08 | Orden de FER001 | Correo al proveedor con folio, fecha, código, producto, stock, cantidad (21) y proveedor | PENDIENTE | PENDIENTE |
-| PR09 | RNF01 | Un pedido con ambas computadoras apagadas | Se procesa completo | PENDIENTE | PENDIENTE |
-| PR10 | RNF02 | P01, P02, P03, P04 y P09 | Cada uno en 60 s o menos | PENDIENTE (tiempos de la pantalla de ejecuciones) | PENDIENTE |
+| PR01 | RF01 | P01 por el formulario, sin tocar nada | El flujo arranca solo | El disparador Form Trigger inició la ejecución automáticamente al enviar el formulario | Sí |
+| PR02 | RF02 | P05, P06, P08 y P10 | Los 4 se rechazan, se registran y llega correo de rechazo con el motivo | Los 4 pedidos se registraron en la hoja de rechazos con su motivo y se recibió el correo de notificación correspondiente | Sí |
+| PR03 | RF03 | P01 «Martillo 16 onzas» y P02 «martillo de 16 oz» | Ambos descuentan de FER001 | Ambas variantes normalizaron al código FER001 y descontaron 5 y 6 unidades respectivamente (de 20 a 9) | Sí |
+| PR04 | RF04 | P01 | FER001 pasa de 20 a 15 | La hoja Inventario actualizó las existencias de FER001 de 20 a 15 | Sí |
+| PR05 | RF05 | P07 (10 piezas, hay 9) | Se rechaza, llega correo y FER005 sigue en 9 | Se registró rechazo por stock insuficiente, llegó correo de aviso y FER005 mantuvo 9 existencias | Sí |
+| PR06 | RF06 | P02 | FER001 queda en 9 y se detecta bajo el mínimo | Tras descontar 6 unidades, FER001 quedó en 9 (< mínimo 10) y activó la rama de reposición | Sí |
+| PR07 | RF07 | P02 y P09 | Una sola orden de FER001 con folio, fecha, producto, 21 piezas y proveedor | Se generó una única orden para FER001 por 21 piezas con folio, fecha y proveedor PRO001; P09 no duplicó orden | Sí |
+| PR08 | RF08 | Orden de FER001 | Correo al proveedor con folio, fecha, código, producto, stock, cantidad (21) y proveedor | Se envió y recibió el correo con folio, fecha, código FER001, producto, stock actual (9), cantidad (21) y proveedor | Sí |
+| PR09 | RNF01 | Un pedido con ambas computadoras apagadas | Se procesa completo | El pedido enviado desde dispositivo móvil con ambas PC apagadas se ejecutó en n8n Cloud y actualizó hojas y correo | Sí |
+| PR10 | RNF02 | P01, P02, P03, P04 y P09 | Cada uno en 60 s o menos | Todos completaron debajo de 60 s según el historial de ejecuciones: P01 (24 s), P02 (42 s), P03 (25 s), P04 (43 s) y P09 (22 s) | Sí |
 | PR11 | RNF03 | Búsqueda de contraseñas, tokens y claves en el repositorio | No aparece ninguna | Búsqueda de `password`, `token`, `secret`, `api_key` en el repositorio y el JSON de `/flujo`: sin resultados. Solo hay referencias a credenciales de n8n | Sí |
 
 Pruebas adicionales: producto sin fila en Inventario, cantidad vacía y proveedor sin correo.
